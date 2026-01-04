@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("OPERATOR")  // Заменили Role на String
+  orgId        String?
+  org          Organization? @relation(fields: [orgId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  address      String?
+  lat          Float
+  lng          Float
+  totalCapacity Int      @default(0)
+  occupiedNow  Int      @default(0)
+  telegramUrl  String?
+  vkUrl        String?
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+
+  users        User[]
+}
+
+
+
+
+
+
