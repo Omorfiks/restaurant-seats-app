@@ -14,6 +14,7 @@ export type OrgListItem = {
   updatedAt: string;
   telegramUrl: string | null;
   vkUrl: string | null;
+  imageUrl: string | null;
   distanceMeters: number;
 };
 

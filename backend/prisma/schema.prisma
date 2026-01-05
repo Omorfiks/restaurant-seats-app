@@ -29,6 +29,7 @@ model Organization {
   occupiedNow  Int      @default(0)
   telegramUrl  String?
   vkUrl        String?
+  imageUrl     String?
   updatedAt    DateTime @updatedAt
   createdAt    DateTime @default(now())
 

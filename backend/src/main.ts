@@ -65,6 +65,100 @@ app.post("/auth/login", async (req, reply) => {
   return { token };
 });
 
+app.post("/auth/register-org", async (req, reply) => {
+  console.log("🔐 Register organization attempt - body:", req.body);
+
+  const Body = z
+    .object({
+      email: z.string().email(),
+      password: z.string().min(6),
+      orgName: z.string().min(1),
+      orgDescription: z.string().optional(),
+      orgAddress: z.string().min(1),
+      orgLat: z.coerce.number().min(-90).max(90),
+      orgLng: z.coerce.number().min(-180).max(180),
+      telegramUrl: z.string().optional().transform((val) => {
+        if (!val || val === "") return null;
+        try {
+          new URL(val);
+          return val;
+        } catch {
+          return null;
+        }
+      }),
+      vkUrl: z.string().optional().transform((val) => {
+        if (!val || val === "") return null;
+        try {
+          new URL(val);
+          return val;
+        } catch {
+          return null;
+        }
+      }),
+      imageUrl: z.string().optional().transform((val) => {
+        if (!val || val === "") return null;
+        try {
+          new URL(val);
+          return val;
+        } catch {
+          return null;
+        }
+      }),
+    })
+    .parse(req.body);
+
+  console.log("📧 Checking email uniqueness:", Body.email);
+  const existingUser = await prisma.user.findUnique({
+    where: { email: Body.email }
+  });
+
+  if (existingUser) {
+    console.log("❌ Email already exists");
+    return reply.badRequest("Email уже используется");
+  }
+
+  console.log("🔐 Hashing password...");
+  const passwordHash = await bcrypt.hash(Body.password, 10);
+
+  console.log("🏢 Creating organization and user...");
+  const result = await prisma.$transaction(async (tx) => {
+    const org = await tx.organization.create({
+      data: {
+        name: Body.orgName,
+        description: Body.orgDescription || null,
+        address: Body.orgAddress,
+        lat: Body.orgLat,
+        lng: Body.orgLng,
+        telegramUrl: Body.telegramUrl,
+        vkUrl: Body.vkUrl,
+        imageUrl: Body.imageUrl,
+        totalCapacity: 0,
+        occupiedNow: 0,
+      },
+    });
+
+    const user = await tx.user.create({
+      data: {
+        email: Body.email,
+        passwordHash,
+        role: "OPERATOR",
+        orgId: org.id,
+      },
+    });
+
+    return { org, user };
+  });
+
+  console.log("✅ Organization and user created - User ID:", result.user.id, "Org ID:", result.org.id);
+  const token = await reply.jwtSign({
+    sub: result.user.id,
+    role: result.user.role
+  });
+  console.log("🔑 Generated token for new user");
+
+  return { token, message: "Организация зарегистрирована" };
+});
+
 app.get("/operator/me", async (req, reply) => {
   console.log("🔐 /operator/me - checking auth...");
   const authData = await app.requireAuth(req);
@@ -126,6 +220,7 @@ app.get("/orgs/nearby", async (req) => {
         updatedAt: o.updatedAt,
         telegramUrl: o.telegramUrl,
         vkUrl: o.vkUrl,
+        imageUrl: o.imageUrl,
         distanceMeters: Math.round(o.distanceMeters),
       };
     });

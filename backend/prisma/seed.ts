@@ -55,7 +55,7 @@ async function main() {
     },
   });
 
-  console.log("Seed complete: operator@demo.local / demo");
+  console.log("Seed complete: operator@demo.local / [пароль скрыт]");
 }
 
 main()
