@@ -19,10 +19,27 @@ const app = Fastify({ logger: true });
 
 await app.register(sensible);
 await app.register(cors, {
-  origin: env.FRONTEND_ORIGIN,
+  origin: (origin, cb) => {
+    // Разрешаем несколько origins для разработки
+    const allowedOrigins = [
+      env.FRONTEND_ORIGIN,
+      'http://localhost:3000',
+      'https://localhost:3000',
+      'http://192.168.60.238:3000',
+      'https://192.168.60.238:3000',
+    ];
+    
+    // Если origin не указан (например, запрос из мобильного приложения или same-origin), разрешаем
+    if (!origin || allowedOrigins.includes(origin)) {
+      cb(null, true);
+    } else {
+      console.warn('CORS blocked origin:', origin);
+      cb(new Error('Not allowed by CORS'), false);
+    }
+  },
   credentials: true,
 });
-console.log("✅ CORS configured for origin:", env.FRONTEND_ORIGIN);
+console.log("✅ CORS configured for origins:", env.FRONTEND_ORIGIN, "and localhost variants");
 await app.register(jwt, { secret: env.JWT_SECRET });
 await app.register(authPlugin);
 

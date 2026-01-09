@@ -44,3 +44,22 @@ export const getMarkerIcon = (freeNow: number, totalCapacity: number): L.Icon =>
 
   return iconCache[cacheKey];
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

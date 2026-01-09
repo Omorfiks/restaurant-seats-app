@@ -46,3 +46,12 @@ yarn-error.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# SSL Certificates
+certificates/
+*.pem
+*.key
+*.crt
+
+# Scripts output
+*.log

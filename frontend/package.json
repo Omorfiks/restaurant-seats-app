@@ -2,9 +2,14 @@
   "name": "restaurant-seats-frontend",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "node server.js",
+    "dev:http": "next dev -p 3000 -H 0.0.0.0",
+    "dev:https": "node server.js",
     "build": "next build",
-    "start": "next start -p 3000"
+    "start": "NODE_ENV=production node server.js",
+    "start:http": "next start -p 3000",
+    "generate-cert": "node generate-cert.js",
+    "setup-https": "echo Следуйте инструкциям в HTTPS-SETUP.md"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
@@ -19,6 +24,7 @@
     "@types/node": "^20.11.19",
     "@types/react": "^18.2.48",
     "@types/react-dom": "^18.2.18",
+    "selfsigned": "^5.4.0",
     "typescript": "^5.3.3"
   }
 }

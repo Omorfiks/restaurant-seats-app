@@ -1,62 +1,90 @@
-## Restaurant Seats MVP
+# Restaurant Seats App
 
-Веб‑MVP для отображения **свободных посадочных мест** в заведениях “прямо сейчас”:
+Приложение для отслеживания свободных мест в ресторанах.
 
-- **Клиент**: карта OpenStreetMap → заведения рядом → статус мест + кнопки Telegram/VK
-- **Организация (оператор)**: логин/пароль → панель с `total` и `occupied_now` + кнопки `+/-`
+## Быстрый старт
 
-### Требования
-
-- Node.js 20+ (или 18+, но лучше 20)
-- npm 9+
-
-### Запуск
-
-1) Установка зависимостей:
+### Установка зависимостей
 
 ```bash
-cd restaurant-seats-app
-npm install
+npm run install:all
 ```
 
-2) Поднять БД (SQLite) и засеять тестовыми данными:
+### Запуск для разработки
 
+**Windows:**
 ```bash
-npm run db:migrate
-npm run db:seed
+# PowerShell (рекомендуется)
+.\start-dev.ps1
+
+# Или через командную строку
+start-dev.bat
+
+# Или через npm
+npm run dev
 ```
 
-3) Запуск dev:
-
+**Mac/Linux:**
 ```bash
 npm run dev
 ```
 
-Если по какой-то причине параллельный запуск не сработает, можно в двух терминалах:
+### Доступ с телефона
 
-```bash
-npm run dev:backend
+1. Убедитесь, что телефон подключен к той же Wi-Fi сети, что и компьютер
+
+2. Узнайте IP адрес компьютера:
+   ```bash
+   npm run get-ip
+   ```
+   
+   Или вручную:
+   - Windows: `ipconfig | findstr IPv4`
+   - Mac/Linux: `ifconfig` или `ip addr`
+
+3. Откройте на телефоне:
+   ```
+   https://192.168.60.238:3000
+   ```
+   
+   ⚠️ **Важно:** Браузер покажет предупреждение о безопасности (это нормально для самоподписанных сертификатов). Просто примите сертификат, чтобы продолжить.
+
+## Структура проекта
+
+- `backend/` - Fastify API сервер
+- `frontend/` - Next.js веб-приложение
+- `RestaurantSeatsMobile/` - React Native мобильное приложение
+
+## Порты
+
+- Frontend: `3000`
+- Backend: `3001`
+
+## Переменные окружения
+
+### Backend (`backend/.env`)
+```
+DATABASE_URL=file:./dev.sqlite
+JWT_SECRET=dev_change_me_dev_change_me
+PORT=3001
+FRONTEND_ORIGIN=https://192.168.60.238:3000
 ```
 
-и
-
-```bash
-npm run dev:frontend
+### Frontend (`frontend/.env.local`)
+```
+NEXT_PUBLIC_API_URL=http://192.168.60.238:3001
 ```
 
-### Адреса
+**Важно:** Если IP адрес изменился, обновите эти файлы или запустите скрипт `start-dev.ps1` / `start-dev.bat` заново.
 
-- Frontend: `http://localhost:3000`
-- Backend: `http://localhost:3001`
+## HTTPS для мобильных устройств
 
-### Доступ оператора (после seed)
+Для работы геолокации на мобильных устройствах требуется HTTPS. См. `frontend/README-HTTPS.md` для инструкций по настройке.
 
-- Email: `operator@demo.local`
-- Password: `password123`
+## Команды
 
-### Переменные окружения
-
-Из-за ограничений workspace пример лежит в `backend/env.example` и `frontend/env.example`.
-При желании скопируйте их в `.env` в соответствующих папках.
-
-
+- `npm run dev` - запустить оба сервера (backend + frontend)
+- `npm run dev:backend` - запустить только backend
+- `npm run dev:frontend` - запустить только frontend
+- `npm run get-ip` - показать IP адрес компьютера
+- `npm run install:all` - установить все зависимости
